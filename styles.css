@@ -1048,3 +1048,31 @@ body {
   flex-direction: column;
   gap: 12px;
 }
+
+/* Exact Figma Screen Stage & Hotspots */
+.figma-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.figma-screen-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.figma-hotspot {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.figma-hotspot:active {
+  background: rgba(15, 77, 63, 0.14);
+}
