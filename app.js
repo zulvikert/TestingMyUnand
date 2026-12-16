@@ -30,6 +30,7 @@ const els = {
   liveTimerBadge: document.getElementById('liveTimerBadge'),
 
   susBackdrop: document.getElementById('susBackdrop'),
+  susLegend: document.getElementById('susLegend'),
   susForm: document.getElementById('susForm'),
   susQuestionsList: document.getElementById('susQuestionsList'),
   qualitativeNote: document.getElementById('qualitativeNote'),

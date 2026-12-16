@@ -573,6 +573,56 @@ body {
   border-color: var(--unand-green);
 }
 
+/* MULAI TAMBAHAN */
+.sus-legend {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--unand-mint);
+  border: 1px solid rgba(15, 77, 63, 0.16);
+}
+
+.sus-legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--unand-border);
+}
+
+.sus-legend-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--unand-green);
+}
+
+.sus-legend-text {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--unand-ink);
+}
+
+@media (max-width: 520px) {
+  .sus-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .sus-legend-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+}
+
 /* Summary */
 .sheets-status {
   padding: 10px 12px;

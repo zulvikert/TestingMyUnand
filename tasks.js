@@ -102,14 +102,14 @@ const USABILITY_TASKS = [
 ];
 
 const SUS_QUESTIONS = [
-  'Saya rasa saya akan sering menggunakan aplikasi ini.',
-  'Saya merasa aplikasi ini terlalu rumit padahal seharusnya bisa lebih sederhana.',
-  'Saya merasa aplikasi ini mudah untuk digunakan.',
-  'Saya rasa saya membutuhkan bantuan teknis untuk dapat menggunakan aplikasi ini.',
-  'Saya merasa berbagai fitur dalam aplikasi ini terintegrasi dengan baik.',
-  'Saya merasa terlalu banyak ketidakkonsistenan dalam aplikasi ini.',
-  'Saya membayangkan kebanyakan orang akan cepat belajar menggunakan aplikasi ini.',
-  'Saya merasa aplikasi ini sangat membingungkan untuk digunakan.',
-  'Saya merasa sangat percaya diri saat menggunakan aplikasi ini.',
-  'Saya perlu mempelajari banyak hal terlebih dahulu sebelum bisa menggunakan aplikasi ini.'
+  'Saya pikir besar kemungkinan saya akan sering menggunakan sistem ini.',
+  'Saya merasa sistem ini rumit tanpa alasan yang jelas.',
+  'Saya merasa sistem ini mudah digunakan.',
+  'Saya merasa butuh bantuan teknisi untuk bisa menggunakan sistem ini.',
+  'Fitur-fitur sistem ini saling terintegrasi dengan baik.',
+  'Saya merasa dalam sistem ini terdapat banyak ketidakkonsistenan.',
+  'Saya merasa sebagian besar orang akan bisa belajar menggunakan sistem ini dengan cepat.',
+  'Saya merasa sistem ini tidak praktis untuk digunakan.',
+  'Saya merasa percaya diri saat menggunakan sistem ini.',
+  ' Saya harus belajar banyak sebelum bisa menggunakan sistem ini.'
 ];
