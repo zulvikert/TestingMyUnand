@@ -162,6 +162,24 @@ function openTaskModal(idx) {
   els.taskBackdrop.classList.remove('hidden');
 }
 
+const SUS_SCALE_LABELS = [
+  { value: 1, label: 'Sangat Tidak Setuju' },
+  { value: 2, label: 'Tidak Setuju' },
+  { value: 3, label: 'Netral' },
+  { value: 4, label: 'Setuju' },
+  { value: 5, label: 'Sangat Setuju' }
+];
+
+function renderSusLegend() {
+  if (!els.susLegend) return;
+  els.susLegend.innerHTML = SUS_SCALE_LABELS.map(item => `
+    <div class="sus-legend-item">
+      <span class="sus-legend-num">${item.value}</span>
+      <span class="sus-legend-text">${item.label}</span>
+    </div>
+  `).join('');
+}
+
 function startOrResumeTaskWork() {
   if (!sessionState.taskRunning) {
     sessionState.taskRunning = true;
@@ -228,16 +246,17 @@ function finishCurrentTask() {
 }
 
 function openSusModal() {
+  renderSusLegend();
   els.susQuestionsList.innerHTML = SUS_QUESTIONS.map((q, idx) => {
     const polarity = (idx % 2 === 0) ? 'Positif (1–5)' : 'Negatif (dibalik)';
     return `
       <div class="sus-item">
-        <div class="sus-q">${idx + 1}. ${q} <span class="sus-tag">${polarity}</span></div>
+        <div class="sus-q">${idx + 1}. ${escapeHtml(q)} <span class="sus-tag">${polarity}</span></div>
         <div class="sus-scale">
-          ${[1, 2, 3, 4, 5].map(val => `
-            <label class="sus-opt">
-              <input type="radio" name="sus_${idx}" value="${val}" required />
-              <span>${val}</span>
+          ${SUS_SCALE_LABELS.map(item => `
+            <label class="sus-opt" title="${item.value} – ${item.label}">
+              <input type="radio" name="sus_${idx}" value="${item.value}" required />
+              <span>${item.value}</span>
             </label>
           `).join('')}
         </div>
