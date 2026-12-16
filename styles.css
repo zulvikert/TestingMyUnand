@@ -123,14 +123,18 @@ body {
   background: rgba(255, 255, 255, 0.18);
 }
 
-/* Phone Frame */
-.phone-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Full-Viewport Figma Prototype Stage */
+.figma-embed-stage {
+  width: 100%;
+  height: 100dvh;
+  background: #071914;
+}
+
+.figma-iframe {
   width: 100%;
   height: 100%;
-  padding: 56px 12px 16px;
+  border: none;
+  display: block;
 }
 
 .phone-bezel {

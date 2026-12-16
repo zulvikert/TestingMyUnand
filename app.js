@@ -1,7 +1,7 @@
 const STORAGE_URL_KEY = 'myunand_ut_sheets_url';
 
 const els = {
-  phoneScreen: document.getElementById('phoneScreen'),
+  figmaFrame: document.getElementById('figmaFrame'),
   setupBackdrop: document.getElementById('setupBackdrop'),
   setupForm: document.getElementById('setupForm'),
   respondentCode: document.getElementById('respondentCode'),
@@ -85,34 +85,6 @@ function formatDuration(ms) {
   return `${String(mins).padStart(2, '0')}:${secs}`;
 }
 
-function handlePrototypeAction({ label, fromScreen, toScreen }) {
-  if (!sessionState.taskRunning) return;
-  const nowPerf = performance.now();
-  const elapsedMs = Math.round(nowPerf - sessionState.taskStartPerf);
-  const deltaMs = Math.round(nowPerf - sessionState.lastClickPerf);
-  sessionState.lastClickPerf = nowPerf;
-
-  const task = USABILITY_TASKS[sessionState.currentTaskIndex];
-  const evt = {
-    respondentCode: sessionState.respondentCode,
-    taskId: task.id,
-    clickOrder: sessionState.currentTaskClicks.length + 1,
-    elementLabel: label,
-    fromScreen,
-    toScreen,
-    elapsedSinceTaskStartMs: elapsedMs,
-    deltaSincePrevClickMs: deltaMs,
-    timestampIso: new Date().toISOString()
-  };
-
-  sessionState.currentTaskClicks.push(evt);
-  sessionState.clickEvents.push(evt);
-  els.taskClicksText.textContent = String(sessionState.currentTaskClicks.length);
-}
-
-const proto = new MyUnandPrototype(els.phoneScreen, handlePrototypeAction);
-proto.render();
-
 function renderStepTrack(currentIdx) {
   els.stepTrack.innerHTML = USABILITY_TASKS.map((_, i) => {
     let cls = 'step-pill';
@@ -127,12 +99,6 @@ function openTaskModal(idx) {
   sessionState.currentTaskIndex = idx;
   sessionState.taskRunning = false;
   sessionState.currentTaskClicks = [];
-
-  if (task.startScreen && proto.currentScreen !== task.startScreen) {
-    proto.currentScreen = task.startScreen;
-    proto.state.activeSheet = null;
-    proto.render();
-  }
 
   els.taskBadge.textContent = `Task ${task.id} · ${idx + 1} dari ${USABILITY_TASKS.length}`;
   els.taskTitle.textContent = task.title;
@@ -402,7 +368,9 @@ els.downloadCsvBtn.addEventListener('click', downloadCsv);
 els.restartSessionBtn.addEventListener('click', () => {
   els.summaryBackdrop.classList.add('hidden');
   els.setupBackdrop.classList.remove('hidden');
-  proto.navigate('beranda', 'Reset Sesi', false);
+  if (els.figmaFrame) {
+    els.figmaFrame.src = els.figmaFrame.src;
+  }
 });
 
 els.configSheetBtn.addEventListener('click', () => {
