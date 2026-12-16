@@ -39,6 +39,8 @@ const els = {
   sumTotalTime: document.getElementById('sumTotalTime'),
   sumTotalClicks: document.getElementById('sumTotalClicks'),
   sumSusScore: document.getElementById('sumSusScore'),
+  sumSusCategory: document.getElementById('sumSusCategory'),
+  susBreakdownBox: document.getElementById('susBreakdownBox'),
   summaryTableBody: document.getElementById('summaryTableBody'),
   retrySheetsBtn: document.getElementById('retrySheetsBtn'),
   downloadCsvBtn: document.getElementById('downloadCsvBtn'),
@@ -67,6 +69,7 @@ const sessionState = {
   currentTaskClicks: [],
   susAnswers: [],
   susScore: 0,
+  susCategory: '-',
   qualitativeNote: ''
 };
 
@@ -83,6 +86,43 @@ function formatDuration(ms) {
   const mins = Math.floor(totalSec / 60);
   const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
   return `${String(mins).padStart(2, '0')}:${secs}`;
+}
+
+function getSusCategory(score) {
+  if (score >= 80.3) return 'Sangat Baik (Grade A)';
+  if (score >= 68) return 'Baik / Dapat Diterima (Grade B–C)';
+  if (score >= 51) return 'Cukup / Perlu Perbaikan (Grade D)';
+  return 'Kurang / Marginal Rendah (Grade F)';
+}
+
+function recordClickEvent(elementLabel, fromScreen = 'wrapper', toScreen = 'prototype') {
+  if (!sessionState.taskRunning) return;
+  const task = USABILITY_TASKS[sessionState.currentTaskIndex];
+  if (!task) return;
+
+  const nowPerf = performance.now();
+  const elapsedMs = Math.max(0, Math.round(nowPerf - sessionState.taskStartPerf));
+  const deltaMs = Math.max(0, Math.round(nowPerf - sessionState.lastClickPerf));
+  sessionState.lastClickPerf = nowPerf;
+
+  const clickOrder = sessionState.currentTaskClicks.length + 1;
+  const eventObj = {
+    timestampIso: new Date().toISOString(),
+    respondentCode: sessionState.respondentCode,
+    mode: sessionState.mode,
+    moderator: sessionState.moderator,
+    taskId: task.id,
+    clickOrder,
+    elementLabel,
+    fromScreen,
+    toScreen,
+    elapsedSinceTaskStartMs: elapsedMs,
+    deltaSincePrevClickMs: deltaMs
+  };
+
+  sessionState.currentTaskClicks.push(eventObj);
+  sessionState.clickEvents.push(eventObj);
+  els.taskClicksText.textContent = String(sessionState.currentTaskClicks.length);
 }
 
 function renderStepTrack(currentIdx) {
@@ -111,7 +151,9 @@ function openTaskModal(idx) {
 
   els.doneCheckbox.checked = false;
   els.nextTaskBtn.disabled = true;
-  els.nextTaskBtn.textContent = idx === USABILITY_TASKS.length - 1 ? 'Selesai & Isi Kuesioner SUS' : `Lanjut ke Task ${USABILITY_TASKS[idx + 1].id}`;
+  els.nextTaskBtn.textContent = idx === USABILITY_TASKS.length - 1
+    ? 'Selesai & Isi Kuesioner SUS'
+    : `Lanjut ke Task ${USABILITY_TASKS[idx + 1].id}`;
   els.startWorkBtn.textContent = 'Mulai Kerjakan di Prototipe';
   els.taskStatsRow.classList.add('hidden');
   els.floatingChip.classList.add('hidden');
@@ -124,6 +166,8 @@ function startOrResumeTaskWork() {
     sessionState.taskRunning = true;
     sessionState.taskStartPerf = performance.now();
     sessionState.lastClickPerf = sessionState.taskStartPerf;
+    els.taskElapsedText.textContent = '00:00.0';
+    els.taskClicksText.textContent = '0';
     els.taskStatsRow.classList.remove('hidden');
     els.startWorkBtn.textContent = 'Lanjutkan di Prototipe';
 
@@ -152,12 +196,14 @@ function updateNextButtonState() {
 function finishCurrentTask() {
   clearInterval(sessionState.timerInterval);
   const task = USABILITY_TASKS[sessionState.currentTaskIndex];
-  const durationMs = Math.round(performance.now() - sessionState.taskStartPerf);
+  const durationMs = Math.max(0, Math.round(performance.now() - sessionState.taskStartPerf));
   sessionState.taskRunning = false;
 
   const pathSeq = sessionState.currentTaskClicks.length
-    ? sessionState.currentTaskClicks.map(c => `${c.elementLabel} (${(c.deltaSincePrevClickMs / 1000).toFixed(1)}s)`).join(' → ')
-    : 'Tidak ada klik tercatat';
+    ? sessionState.currentTaskClicks
+        .map(c => `${c.elementLabel} (${(c.deltaSincePrevClickMs / 1000).toFixed(1)}s)`)
+        .join(' → ')
+    : 'Tidak ada klik tercatat di wrapper';
 
   sessionState.taskResults.push({
     taskId: task.id,
@@ -181,19 +227,22 @@ function finishCurrentTask() {
 }
 
 function openSusModal() {
-  els.susQuestionsList.innerHTML = SUS_QUESTIONS.map((q, idx) => `
-    <div class="sus-item">
-      <div class="sus-q">${idx + 1}. ${q}</div>
-      <div class="sus-scale">
-        ${[1, 2, 3, 4, 5].map(val => `
-          <label class="sus-opt">
-            <input type="radio" name="sus_${idx}" value="${val}" required />
-            <span>${val}</span>
-          </label>
-        `).join('')}
+  els.susQuestionsList.innerHTML = SUS_QUESTIONS.map((q, idx) => {
+    const polarity = (idx % 2 === 0) ? 'Positif (1–5)' : 'Negatif (dibalik)';
+    return `
+      <div class="sus-item">
+        <div class="sus-q">${idx + 1}. ${q} <span class="sus-tag">${polarity}</span></div>
+        <div class="sus-scale">
+          ${[1, 2, 3, 4, 5].map(val => `
+            <label class="sus-opt">
+              <input type="radio" name="sus_${idx}" value="${val}" required />
+              <span>${val}</span>
+            </label>
+          `).join('')}
+        </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   els.susBackdrop.classList.remove('hidden');
 }
 
@@ -203,6 +252,30 @@ function calculateSusScore(answers) {
     sum += (i % 2 === 0) ? (val - 1) : (5 - val);
   });
   return Number((sum * 2.5).toFixed(1));
+}
+
+function renderSusBreakdown(answers, score) {
+  if (!els.susBreakdownBox) return;
+  const itemsHtml = answers.map((val, idx) => {
+    const contrib = (idx % 2 === 0) ? (val - 1) : (5 - val);
+    return `<span class="sus-chip">Q${idx + 1}: <strong>${val}</strong> <em>(+${contrib})</em></span>`;
+  }).join('');
+
+  els.susBreakdownBox.innerHTML = `
+    <div class="sus-breakdown-head">
+      <span>Rincian Jawaban SUS (Skor Akhir: <strong>${score} / 100</strong> — ${getSusCategory(score)})</span>
+    </div>
+    <div class="sus-chip-grid">${itemsHtml}</div>
+    ${sessionState.qualitativeNote ? `<div class="sus-note-preview"><strong>Catatan:</strong> ${escapeHtml(sessionState.qualitativeNote)}</div>` : ''}
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function buildPayload() {
@@ -215,6 +288,7 @@ function buildPayload() {
     totalDurationSec: Number((totalDurationMs / 1000).toFixed(2)),
     totalClicks: sessionState.clickEvents.length,
     susScore: sessionState.susScore,
+    susCategory: sessionState.susCategory,
     susAnswers: sessionState.susAnswers,
     qualitativeNote: sessionState.qualitativeNote,
     taskResults: sessionState.taskResults,
@@ -241,7 +315,7 @@ async function sendToGoogleSheets(payload) {
       body: JSON.stringify(payload)
     });
     els.sheetsStatusBox.className = 'sheets-status ok';
-    els.sheetsStatusBox.textContent = '✓ Data sesi, durasi 10 task, log setiap klik tombol, dan skor SUS telah dikirim ke Google Sheets.';
+    els.sheetsStatusBox.textContent = `✓ Data sesi (${payload.respondentCode}), 10 task, log klik, dan skor SUS (${payload.susScore}) telah dikirim ke Google Sheets.`;
   } catch (err) {
     els.sheetsStatusBox.className = 'sheets-status err';
     els.sheetsStatusBox.textContent = `Gagal mengirim ke Google Sheets (${err.message}). Gunakan Download CSV sebagai cadangan.`;
@@ -253,13 +327,18 @@ function openSummaryModal() {
   els.sumTotalTime.textContent = `${payload.totalDurationSec}s`;
   els.sumTotalClicks.textContent = String(payload.totalClicks);
   els.sumSusScore.textContent = String(payload.susScore);
+  if (els.sumSusCategory) {
+    els.sumSusCategory.textContent = payload.susCategory;
+  }
+
+  renderSusBreakdown(payload.susAnswers, payload.susScore);
 
   els.summaryTableBody.innerHTML = payload.taskResults.map(r => `
     <tr>
-      <td><strong>Task ${r.taskId}</strong></td>
+      <td><strong>${escapeHtml(r.taskId)}</strong></td>
       <td>${r.durationSec}s</td>
       <td>${r.clickCount}</td>
-      <td style="font-size:10.5px;color:var(--unand-muted);">${r.pathSequence}</td>
+      <td style="font-size:10.5px;color:var(--unand-muted);">${escapeHtml(r.pathSequence)}</td>
     </tr>
   `).join('');
 
@@ -267,52 +346,147 @@ function openSummaryModal() {
   sendToGoogleSheets(payload);
 }
 
+function csvCell(value) {
+  const str = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 function downloadCsv() {
   const payload = buildPayload();
-  const lines = [
-    ['SECTION', 'RESPONDENT', 'MODE', 'MODERATOR', 'TASK_ID', 'CLICK_ORDER', 'ELEMENT_OR_TITLE', 'FROM_SCREEN', 'TO_SCREEN', 'DURATION_OR_ELAPSED_MS', 'DELTA_PREV_CLICK_MS', 'SUS_SCORE'].join(',')
+  const headers = [
+    'RECORD_TYPE',
+    'SUBMITTED_AT_ISO',
+    'RESPONDENT_CODE',
+    'MODE',
+    'MODERATOR',
+    'TASK_ID',
+    'SCENARIO_ID',
+    'TASK_OR_ELEMENT_LABEL',
+    'FROM_SCREEN',
+    'TO_SCREEN',
+    'CLICK_ORDER',
+    'DURATION_OR_ELAPSED_MS',
+    'DURATION_SEC',
+    'DELTA_PREV_CLICK_MS',
+    'SUS_SCORE',
+    'SUS_CATEGORY',
+    'SUS_ANSWERS',
+    'PATH_OR_NOTE'
   ];
 
+  const rows = [headers.map(csvCell).join(',')];
+
+  // 1. Ringkasan Sesi & Skor SUS
+  rows.push([
+    'SESSION_SUMMARY',
+    payload.submittedAtIso,
+    payload.respondentCode,
+    payload.mode,
+    payload.moderator,
+    'ALL',
+    'ALL',
+    'Ringkasan Sesi Responden',
+    '',
+    '',
+    payload.totalClicks,
+    Math.round(payload.totalDurationSec * 1000),
+    payload.totalDurationSec,
+    '',
+    payload.susScore,
+    payload.susCategory,
+    payload.susAnswers.join(' | '),
+    payload.qualitativeNote
+  ].map(csvCell).join(','));
+
+  // 2. Ringkasan per Task (10 task)
   payload.taskResults.forEach(t => {
-    lines.push([
+    rows.push([
       'TASK_SUMMARY',
+      payload.submittedAtIso,
       payload.respondentCode,
       payload.mode,
-      `"${payload.moderator.replace(/"/g, '""')}"`,
+      payload.moderator,
       t.taskId,
+      t.scenarioId,
+      t.title,
+      '',
+      '',
       t.clickCount,
-      `"${t.title.replace(/"/g, '""')}"`,
-      '',
-      '',
       t.durationMs,
+      t.durationSec,
       '',
-      payload.susScore
-    ].join(','));
+      payload.susScore,
+      payload.susCategory,
+      payload.susAnswers.join(' | '),
+      t.pathSequence
+    ].map(csvCell).join(','));
   });
 
+  // 3. Detail Klik Event
   payload.clickEvents.forEach(c => {
-    lines.push([
+    rows.push([
       'CLICK_EVENT',
+      c.timestampIso,
       c.respondentCode,
-      payload.mode,
-      `"${payload.moderator.replace(/"/g, '""')}"`,
+      c.mode,
+      c.moderator,
       c.taskId,
-      c.clickOrder,
-      `"${c.elementLabel.replace(/"/g, '""')}"`,
+      '',
+      c.elementLabel,
       c.fromScreen,
       c.toScreen,
+      c.clickOrder,
       c.elapsedSinceTaskStartMs,
+      Number((c.elapsedSinceTaskStartMs / 1000).toFixed(2)),
       c.deltaSincePrevClickMs,
+      payload.susScore,
+      payload.susCategory,
+      '',
       ''
-    ].join(','));
+    ].map(csvCell).join(','));
   });
 
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `myunand_ut_${payload.respondentCode}_${Date.now()}.csv`;
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  a.href = url;
+  a.download = `myunand_ut_${payload.respondentCode}_${payload.mode}_${stamp}.csv`;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// Pelacakan klik tombol kontrol di luar iframe & pesan dari postMessage
+document.addEventListener('click', e => {
+  if (!sessionState.taskRunning) return;
+  const target = e.target.closest('button, a, label.confirm-check, [data-track-click]');
+  if (!target) return;
+  if (target.closest('.modal-backdrop') && !target.closest('#floatingChip')) return;
+
+  const label = (
+    target.getAttribute('data-track-click') ||
+    target.getAttribute('title') ||
+    target.textContent ||
+    'Tombol'
+  ).trim().replace(/\s+/g, ' ');
+
+  recordClickEvent(label, 'wrapper', 'prototype');
+}, true);
+
+window.addEventListener('message', event => {
+  if (!sessionState.taskRunning || !event || !event.data) return;
+  if (typeof event.data === 'object' && event.data.type === 'MYUNAND_CLICK') {
+    recordClickEvent(
+      event.data.elementLabel || 'Elemen Prototipe',
+      event.data.fromScreen || 'prototype',
+      event.data.toScreen || 'prototype'
+    );
+  }
+});
 
 // Event Listeners
 els.setupForm.addEventListener('submit', e => {
@@ -323,6 +497,11 @@ els.setupForm.addEventListener('submit', e => {
   sessionState.startedAtIso = new Date().toISOString();
   sessionState.taskResults = [];
   sessionState.clickEvents = [];
+  sessionState.currentTaskClicks = [];
+  sessionState.susAnswers = [];
+  sessionState.susScore = 0;
+  sessionState.susCategory = '-';
+  sessionState.qualitativeNote = '';
   els.setupBackdrop.classList.add('hidden');
   openTaskModal(0);
 });
@@ -357,6 +536,7 @@ els.susForm.addEventListener('submit', e => {
   });
   sessionState.susAnswers = answers;
   sessionState.susScore = calculateSusScore(answers);
+  sessionState.susCategory = getSusCategory(sessionState.susScore);
   sessionState.qualitativeNote = els.qualitativeNote.value.trim();
   els.susBackdrop.classList.add('hidden');
   openSummaryModal();
@@ -367,6 +547,7 @@ els.downloadCsvBtn.addEventListener('click', downloadCsv);
 
 els.restartSessionBtn.addEventListener('click', () => {
   els.summaryBackdrop.classList.add('hidden');
+  els.susForm.reset();
   els.setupBackdrop.classList.remove('hidden');
   if (els.figmaFrame) {
     els.figmaFrame.src = els.figmaFrame.src;

@@ -1080,3 +1080,62 @@ body {
 .figma-hotspot:active {
   background: rgba(15, 77, 63, 0.14);
 }
+
+.kpi-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--unand-muted);
+}
+
+.sus-tag {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--unand-mint);
+  color: var(--unand-green);
+}
+
+.sus-breakdown-box {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--unand-cream);
+  border: 1px solid var(--unand-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sus-breakdown-head {
+  font-size: 12px;
+  color: var(--unand-ink);
+}
+
+.sus-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sus-chip {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--unand-border);
+  font-size: 11px;
+  color: var(--unand-ink);
+}
+
+.sus-chip em {
+  font-style: normal;
+  color: var(--unand-muted);
+}
+
+.sus-note-preview {
+  font-size: 11.5px;
+  color: var(--unand-muted);
+  line-height: 1.4;
+}

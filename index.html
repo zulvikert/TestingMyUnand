@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="stage">
@@ -167,7 +167,7 @@
             <span class="hero-badge">Selesai · 10/10 Task &amp; SUS</span>
           </div>
           <h2>Terima Kasih! Data Pengujian Siap</h2>
-          <p id="summarySub" class="hero-sub">Seluruh waktu pengerjaan, log klik setiap tombol, dan skor SUS telah direkam.</p>
+          <p id="summarySub" class="hero-sub">Seluruh waktu pengerjaan, log klik tombol, dan skor SUS telah direkam.</p>
         </div>
         <div class="card-body">
           <div id="sheetsStatusBox" class="sheets-status"></div>
@@ -184,8 +184,11 @@
             <div class="kpi-box">
               <span>Skor SUS</span>
               <strong id="sumSusScore">0</strong>
+              <small id="sumSusCategory" class="kpi-sub">-</small>
             </div>
           </div>
+
+          <div id="susBreakdownBox" class="sus-breakdown-box"></div>
 
           <div class="summary-table-wrap">
             <table class="summary-table">
@@ -235,7 +238,7 @@
     </div>
   </div>
 
-  <script src="tasks.js"></script>
-  <script src="app.js"></script>
+  <script src="tasks.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
