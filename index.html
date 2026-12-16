@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Usability Testing — Redesign myUnand Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <!-- Top subtle bar on desktop -->
+    <header class="stage-topbar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>myUnand Mobile · Usability Testing</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="liveTimerBadge" class="timer-badge hidden">00:00.0</span>
+        <button id="configSheetBtn" class="topbar-btn" type="button" title="Pengaturan Google Sheets">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Google Sheets</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Prototype Frame (390x844) -->
+    <main class="phone-wrapper">
+      <div class="phone-bezel">
+        <div id="phoneScreen" class="phone-screen" aria-live="polite">
+          <!-- Rendered dynamically by prototype.js -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Minimized Task Chip -->
+    <button id="floatingChip" class="floating-chip hidden" type="button">
+      <span class="chip-pulse"></span>
+      <span id="chipText">Task 1A (1/10)</span>
+      <span id="chipTimer" class="chip-timer">00:00</span>
+    </button>
+
+    <!-- Toast Notification inside wrapper -->
+    <div id="wrapperToast" class="wrapper-toast hidden"></div>
+
+    <!-- Setup Modal (Identitas Partisipan) -->
+    <div id="setupBackdrop" class="modal-backdrop">
+      <div class="popup-card">
+        <div class="card-hero">
+          <div class="hero-top">
+            <span class="hero-badge">Kelompok 5 · Teknik Komputer UNAND</span>
+          </div>
+          <h2>Usability Testing myUnand Mobile</h2>
+          <p class="hero-sub">Pengujian 5 Skenario (10 Task) dengan pencatatan waktu per klik tombol &amp; ekspor otomatis ke Google Sheets.</p>
+        </div>
+        <form id="setupForm" class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="respondentCode">Kode Partisipan</label>
+              <select id="respondentCode" required>
+                <option value="P01">P01</option>
+                <option value="P02">P02</option>
+                <option value="P03">P03</option>
+                <option value="P04">P04</option>
+                <option value="P05">P05</option>
+                <option value="P06">P06</option>
+                <option value="P07">P07</option>
+                <option value="P08">P08</option>
+                <option value="P09">P09</option>
+                <option value="P10">P10</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sessionMode">Mode Pengujian</label>
+              <select id="sessionMode" required>
+                <option value="Offline">Offline (Langsung)</option>
+                <option value="Online">Online (Remote)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="moderatorName">Nama Moderator / Pengamat</label>
+            <input id="moderatorName" type="text" placeholder="Contoh: Muhammad Zulvi Prawira" required />
+          </div>
+          <div class="info-note">
+            <strong>Protokol Think Aloud:</strong> Ucapkan apa yang sedang kamu pikirkan atau cari selama menjalankan setiap tugas. Waktu dihitung otomatis sejak kamu menekan <em>Mulai Kerjakan</em>.
+          </div>
+          <button type="submit" class="btn-primary full">Mulai Sesi Pengujian (10 Task)</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskBackdrop" class="modal-backdrop hidden">
+      <div class="popup-card">
+        <div class="card-hero">
+          <div class="hero-top">
+            <span id="taskBadge" class="hero-badge">Task 1A · 1 dari 10</span>
+            <button id="minimizeTaskBtn" class="icon-btn" type="button" title="Sembunyikan kartu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <h2 id="taskTitle">Judul Task</h2>
+          <div id="stepTrack" class="step-track"></div>
+          <div id="contextStrip" class="context-strip"></div>
+        </div>
+        <div class="card-body">
+          <div class="scenario-box">
+            <div class="scenario-label" id="scenarioLabel">Skenario 1</div>
+            <p id="scenarioContext" class="scenario-context"></p>
+            <div class="task-divider"></div>
+            <div class="task-label">Tugas Anda</div>
+            <p id="taskInstruction" class="task-instruction"></p>
+          </div>
+
+          <div id="taskStatsRow" class="task-stats-row hidden">
+            <span>Waktu berjalan: <strong id="taskElapsedText">00:00.0</strong></span>
+            <span>Total klik: <strong id="taskClicksText">0</strong></span>
+          </div>
+
+          <button id="startWorkBtn" class="btn-secondary full" type="button">
+            Mulai Kerjakan di Prototipe
+          </button>
+
+          <label class="confirm-check">
+            <input id="doneCheckbox" type="checkbox" />
+            <span>Saya sudah menyelesaikan tugas ini.</span>
+          </label>
+
+          <button id="nextTaskBtn" class="btn-primary full" type="button" disabled>
+            Lanjut ke Task Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUS Questionnaire Modal -->
+    <div id="susBackdrop" class="modal-backdrop hidden">
+      <div class="popup-card popup-wide">
+        <div class="card-hero">
+          <div class="hero-top">
+            <span class="hero-badge">Evaluasi Kuantitatif · Tahap Akhir</span>
+          </div>
+          <h2>Kuesioner System Usability Scale (SUS)</h2>
+          <p class="hero-sub">Beri penilaian 1 (Sangat Tidak Setuju) hingga 5 (Sangat Setuju) berdasarkan pengalaman menggunakan prototipe myUnand Mobile.</p>
+        </div>
+        <form id="susForm" class="card-body sus-body">
+          <div id="susQuestionsList" class="sus-list"></div>
+          <div class="form-group">
+            <label for="qualitativeNote">Catatan / Masukan Singkat (Opsional)</label>
+            <textarea id="qualitativeNote" rows="2" placeholder="Bagian yang paling mudah atau membingungkan..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary full">Selesai &amp; Simpan ke Google Sheets</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Completion & Summary Modal -->
+    <div id="summaryBackdrop" class="modal-backdrop hidden">
+      <div class="popup-card popup-wide">
+        <div class="card-hero hero-success">
+          <div class="hero-top">
+            <span class="hero-badge">Selesai · 10/10 Task &amp; SUS</span>
+          </div>
+          <h2>Terima Kasih! Data Pengujian Siap</h2>
+          <p id="summarySub" class="hero-sub">Seluruh waktu pengerjaan, log klik setiap tombol, dan skor SUS telah direkam.</p>
+        </div>
+        <div class="card-body">
+          <div id="sheetsStatusBox" class="sheets-status"></div>
+
+          <div class="summary-kpis">
+            <div class="kpi-box">
+              <span>Total Durasi</span>
+              <strong id="sumTotalTime">0s</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Total Klik Tombol</span>
+              <strong id="sumTotalClicks">0</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Skor SUS</span>
+              <strong id="sumSusScore">0</strong>
+            </div>
+          </div>
+
+          <div class="summary-table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Durasi</th>
+                  <th>Klik</th>
+                  <th>Alur Layar</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="export-actions">
+            <button id="retrySheetsBtn" class="btn-primary" type="button">Kirim Ulang ke Google Sheets</button>
+            <button id="downloadCsvBtn" class="btn-secondary" type="button">Download CSV</button>
+            <button id="restartSessionBtn" class="btn-ghost" type="button">Sesi Responden Baru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Sheets Config Modal -->
+    <div id="configBackdrop" class="modal-backdrop hidden">
+      <div class="popup-card">
+        <div class="card-hero">
+          <div class="hero-top">
+            <span class="hero-badge">Integrasi Spreadsheet</span>
+            <button id="closeConfigBtn" class="icon-btn" type="button" title="Tutup">✕</button>
+          </div>
+          <h2>URL Google Apps Script</h2>
+          <p class="hero-sub">Tempel URL Web App dari Google Apps Script agar setiap sesi otomatis masuk ke Google Sheets.</p>
+        </div>
+        <form id="configForm" class="card-body">
+          <div class="form-group">
+            <label for="sheetsUrlInput">Web App URL (https://script.google.com/macros/s/.../exec)</label>
+            <input id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+          </div>
+          <div class="info-note">
+            Belum punya URL? Buka file <code>google-apps-script/Code.gs</code> dan ikuti panduan di <code>README.md</code>. Tanpa URL pun, data tetap bisa diunduh lewat <strong>Download CSV</strong>.
+          </div>
+          <button type="submit" class="btn-primary full">Simpan Pengaturan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="tasks.js"></script>
+  <script src="prototype.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
